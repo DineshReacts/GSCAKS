@@ -153,7 +153,7 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="rounded-2xl border border-cream-200 bg-white p-8 text-center text-sm text-choco-500">
-              Start the FastAPI backend and run the seed script to display live cakes from MySQL.
+              Start the FastAPI backend to display our freshly baked signature cakes.
             </div>
           )}
         </div>
@@ -178,7 +178,7 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-cream-200 bg-white p-8 text-center text-sm text-choco-500">
-            Connect the MySQL database and run the seed script to load our traditional Indian sweets.
+            Start the FastAPI backend to load our traditional Indian sweets collection.
           </div>
         )}
       </section>

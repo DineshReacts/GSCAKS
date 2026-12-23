@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: gs-cakes-and-sweets-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: AUTO_SEED
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////tmp/gs_cakes_sweets.db
+      - key: ALLOWED_ORIGINS
+        value: https://YOUR-VERCEL-APP.vercel.app
+      - key: ADMIN_EMAILS
+        value: admin@example.com

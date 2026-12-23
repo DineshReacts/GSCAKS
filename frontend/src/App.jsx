@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import Navbar from './components/Navbar';
@@ -34,6 +34,18 @@ export default function App() {
                 <Route path="/profile" element={<OrdersPage />} />
                 <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/admin" element={<AdminDashboardPage />} />
+                <Route
+                  path="*"
+                  element={
+                    <div className="mx-auto max-w-xl px-4 py-24 text-center">
+                      <h1 className="font-display text-4xl font-bold text-choco-900">Page Not Found</h1>
+                      <p className="mt-3 text-sm text-choco-600">
+                        Sorry, we could not find the page you are looking for.
+                      </p>
+                      <Link to="/" className="btn-primary mt-6">Back to Home</Link>
+                    </div>
+                  }
+                />
               </Routes>
             </main>
             <Footer />

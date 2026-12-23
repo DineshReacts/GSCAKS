@@ -1,8 +1,29 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Mail, Phone } from 'lucide-react';
 import { BUSINESS_INFO } from '../data/catalog';
+import { api } from '../services/api';
 
 export default function Footer() {
+  const [info, setInfo] = useState(BUSINESS_INFO);
+
+  useEffect(() => {
+    api
+      .getSettings()
+      .then((s) => {
+        if (!s) return;
+        setInfo({
+          name: s.business_name || BUSINESS_INFO.name,
+          location: s.location || BUSINESS_INFO.location,
+          phone: s.phone || BUSINESS_INFO.phone,
+          whatsapp: s.whatsapp || BUSINESS_INFO.whatsapp,
+          email: s.email || BUSINESS_INFO.email,
+          hours: s.opening_hours || BUSINESS_INFO.hours,
+        });
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <footer className="border-t border-cream-200 bg-choco-900 text-cream-100">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
@@ -47,15 +68,15 @@ export default function Footer() {
           <ul className="space-y-2.5 text-sm text-cream-200/85">
             <li className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" />
-              <span>{BUSINESS_INFO.location}</span>
+              <span>{info.location}</span>
             </li>
             <li className="flex items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-gold-400" />
-              <span>{BUSINESS_INFO.phone || 'Phone number placeholder'}</span>
+              <span>{info.phone || 'Phone number placeholder'}</span>
             </li>
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4 shrink-0 text-gold-400" />
-              <span>{BUSINESS_INFO.email || 'Email placeholder'}</span>
+              <span>{info.email || 'Email placeholder'}</span>
             </li>
           </ul>
         </div>

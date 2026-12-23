@@ -1,13 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import SEO from '../components/SEO';
 import { api } from '../services/api';
 import { BUSINESS_INFO, buildWhatsAppLink } from '../data/catalog';
 
 export default function ContactPage() {
+  const [info, setInfo] = useState(BUSINESS_INFO);
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [status, setStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    api
+      .getSettings()
+      .then((s) => {
+        if (!s) return;
+        setInfo({
+          name: s.business_name || BUSINESS_INFO.name,
+          location: s.location || BUSINESS_INFO.location,
+          phone: s.phone || BUSINESS_INFO.phone,
+          whatsapp: s.whatsapp || BUSINESS_INFO.whatsapp,
+          email: s.email || BUSINESS_INFO.email,
+          hours: s.opening_hours || BUSINESS_INFO.hours,
+        });
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,50 +63,50 @@ export default function ContactPage() {
               <MapPin className="mt-0.5 h-5 w-5 text-gold-500" />
               <div>
                 <p className="font-semibold text-choco-900">Location</p>
-                <p>{BUSINESS_INFO.location}</p>
+                <p>{info.location}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Phone className="mt-0.5 h-5 w-5 text-gold-500" />
               <div>
                 <p className="font-semibold text-choco-900">Phone</p>
-                <p>{BUSINESS_INFO.phone || 'Phone number placeholder — configure in .env or Admin Panel'}</p>
+                <p>{info.phone || 'Phone number placeholder — configure in .env or Admin Panel'}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <MessageCircle className="mt-0.5 h-5 w-5 text-emerald-600" />
               <div>
                 <p className="font-semibold text-choco-900">WhatsApp</p>
-                <p>{BUSINESS_INFO.whatsapp || 'WhatsApp number placeholder — configure in .env or Admin Panel'}</p>
+                <p>{info.whatsapp || 'WhatsApp number placeholder — configure in .env or Admin Panel'}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Mail className="mt-0.5 h-5 w-5 text-gold-500" />
               <div>
                 <p className="font-semibold text-choco-900">Email</p>
-                <p>{BUSINESS_INFO.email || 'Email placeholder — configure in .env or Admin Panel'}</p>
+                <p>{info.email || 'Email placeholder — configure in .env or Admin Panel'}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Clock className="mt-0.5 h-5 w-5 text-gold-500" />
               <div>
                 <p className="font-semibold text-choco-900">Opening Hours</p>
-                <p>{BUSINESS_INFO.hours || 'Opening hours placeholder — configure in .env or Admin Panel'}</p>
+                <p>{info.hours || 'Opening hours placeholder — configure in .env or Admin Panel'}</p>
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2">
             <a
-              href={buildWhatsAppLink('Hello GS CAKES AND SWEETS! I have an enquiry.')}
+              href={buildWhatsAppLink('Hello GS CAKES AND SWEETS! I have an enquiry.', info.whatsapp)}
               target="_blank"
               rel="noreferrer"
               className="btn-gold"
             >
               <MessageCircle className="h-4 w-4" /> WhatsApp Us
             </a>
-            {BUSINESS_INFO.phone && (
-              <a href={`tel:${BUSINESS_INFO.phone}`} className="btn-secondary">
+            {info.phone && (
+              <a href={`tel:${info.phone}`} className="btn-secondary">
                 <Phone className="h-4 w-4" /> Call Now
               </a>
             )}

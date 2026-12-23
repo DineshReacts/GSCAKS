@@ -3,7 +3,8 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
 
-is_sqlite = settings.DATABASE_URL.startswith("sqlite")
+db_url = settings.database_url_normalized
+is_sqlite = db_url.startswith("sqlite")
 
 engine_kwargs = {"echo": False}
 if is_sqlite:
@@ -12,7 +13,7 @@ else:
     engine_kwargs["pool_pre_ping"] = True
     engine_kwargs["pool_recycle"] = 1800
 
-engine = create_engine(settings.DATABASE_URL, **engine_kwargs)
+engine = create_engine(db_url, **engine_kwargs)
 
 if is_sqlite:
     @event.listens_for(engine, "connect")

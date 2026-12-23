@@ -61,7 +61,7 @@ export default function ProductCard({ product }) {
                 <span className="ml-1.5 text-xs text-choco-500">/ {defaultVariant.weight_label}</span>
               )}
             </div>
-            <span className="text-xs font-medium text-emerald-700">
+            <span className={`text-xs font-medium ${product.is_available ? 'text-emerald-700' : 'text-red-600'}`}>
               {product.is_available ? 'In Stock' : 'Out of Stock'}
             </span>
           </div>
@@ -69,11 +69,12 @@ export default function ProductCard({ product }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              disabled={!product.is_available}
               onClick={() => addItem(product, defaultVariant, 1)}
-              className="btn-primary flex-1 px-4 py-2.5 text-xs"
+              className="btn-primary flex-1 px-4 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShoppingBag className="h-4 w-4" />
-              Add to Cart
+              {product.is_available ? 'Add to Cart' : 'Out of Stock'}
             </button>
             <a
               href={waUrl}

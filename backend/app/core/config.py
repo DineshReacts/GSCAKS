@@ -1,8 +1,11 @@
 from functools import lru_cache
+import logging
 import secrets
 from typing import List
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
@@ -15,9 +18,11 @@ class Settings(BaseSettings):
     APP_NAME: str = "GS CAKES AND SWEETS API"
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
+    AUTO_SEED: bool = True
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    DATABASE_URL: str = "mysql+pymysql://root:password@localhost:3306/gs_cakes_sweets"
+    # Defaults to ephemeral SQLite for quick Render deployment; set MySQL/Postgres URL for persistent storage
+    DATABASE_URL: str = "sqlite:///./gs_cakes_sweets.db"
 
     SECRET_KEY: str = ""
     ACCESS_TOKEN_EXPIRE_HOURS: int = 168
@@ -33,8 +38,17 @@ class Settings(BaseSettings):
     DEFAULT_BUSINESS_EMAIL: str = ""
 
     @property
+    def database_url_normalized(self) -> str:
+        url = (self.DATABASE_URL or "").strip()
+        if not url:
+            return "sqlite:///./gs_cakes_sweets.db"
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql://", 1)
+        return url
+
+    @property
     def cors_origins(self) -> List[str]:
-        return [o.strip() for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
+        return [o.strip().rstrip("/") for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
 
     @property
     def admin_email_set(self) -> set[str]:
@@ -45,7 +59,11 @@ _RUNTIME_FALLBACK_SECRET = secrets.token_urlsafe(48)
 
 
 def get_secret_key() -> str:
-    return settings.SECRET_KEY or _RUNTIME_FALLBACK_SECRET
+    if settings.SECRET_KEY:
+        return settings.SECRET_KEY
+    if settings.ENVIRONMENT == "production":
+        logger.warning("SECRET_KEY is not set in production! Sessions will reset on restart.")
+    return _RUNTIME_FALLBACK_SECRET
 
 
 @lru_cache

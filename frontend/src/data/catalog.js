@@ -8,8 +8,8 @@ export const BUSINESS_INFO = {
   hours: import.meta.env.VITE_BUSINESS_HOURS || '',
 };
 
-export function buildWhatsAppLink(message) {
-  const num = (BUSINESS_INFO.whatsapp || '').replace(/\D/g, '');
+export function buildWhatsAppLink(message, overrideNumber) {
+  const num = (overrideNumber || BUSINESS_INFO.whatsapp || '').replace(/\D/g, '');
   const encoded = encodeURIComponent(message);
   return num ? `https://wa.me/${num}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
 }

@@ -177,9 +177,14 @@ export default function ProductDetailsPage() {
               </button>
             </div>
 
-            <button type="button" onClick={handleAdd} className="btn-primary flex-1">
+            <button
+              type="button"
+              disabled={!product.is_available}
+              onClick={handleAdd}
+              className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-50"
+            >
               {added ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
-              {added ? 'Added to Cart' : 'Add to Cart'}
+              {!product.is_available ? 'Out of Stock' : added ? 'Added to Cart' : 'Add to Cart'}
             </button>
 
             <a

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { useCart } from '../context/CartContext';
@@ -20,11 +20,21 @@ export default function CheckoutPage() {
     pincode: '',
     delivery_date: '',
     payment_method: 'cash_on_delivery',
+    coupon_code: '',
     notes: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [orderConfirmation, setOrderConfirmation] = useState(null);
+
+  useEffect(() => {
+    setForm((prev) => ({
+      ...prev,
+      customer_name: prev.customer_name || profile?.full_name || user?.displayName || '',
+      customer_email: prev.customer_email || profile?.email || user?.email || '',
+      customer_phone: prev.customer_phone || profile?.phone || '',
+    }));
+  }, [profile, user]);
 
   if (orderConfirmation) {
     const waUrl = buildWhatsAppLink(
@@ -62,6 +72,7 @@ export default function CheckoutPage() {
     try {
       const created = await api.createOrder({
         ...form,
+        coupon_code: form.coupon_code.trim() || undefined,
         items: items.map((i) => ({
           product_id: i.product_id,
           variant_id: i.variant_id,
@@ -133,6 +144,13 @@ export default function CheckoutPage() {
               ))}
             </div>
           </div>
+
+          <input
+            placeholder="Coupon Code (e.g., WELCOME10)"
+            className="input-bakery uppercase"
+            value={form.coupon_code}
+            onChange={(e) => setForm({ ...form, coupon_code: e.target.value })}
+          />
 
           <textarea rows={2} placeholder="Special instructions (optional)" className="input-bakery" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         </div>

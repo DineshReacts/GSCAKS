@@ -36,6 +36,8 @@ def create_order(
         product = db.query(Product).filter(Product.id == item.product_id).first()
         if not product:
             raise HTTPException(status_code=404, detail=f"Product {item.product_id} not found.")
+        if not product.is_available:
+            raise HTTPException(status_code=400, detail=f"{product.name} is currently out of stock.")
 
         unit_price = Decimal(str(product.base_price))
         if item.variant_id:
@@ -43,8 +45,19 @@ def create_order(
                 ProductVariant.id == item.variant_id,
                 ProductVariant.product_id == product.id,
             ).first()
-            if variant:
-                unit_price = Decimal(str(variant.price))
+            if not variant:
+                raise HTTPException(status_code=400, detail=f"Selected weight option for {product.name} is invalid.")
+            if not variant.in_stock:
+                raise HTTPException(status_code=400, detail=f"{product.name} ({variant.weight_label}) is out of stock.")
+            unit_price = Decimal(str(variant.price))
+
+        if product.inventory and product.inventory.track_inventory:
+            if product.inventory.stock_quantity < item.quantity:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Only {product.inventory.stock_quantity} left in stock for {product.name}.",
+                )
+            product.inventory.stock_quantity -= item.quantity
 
         line_total = unit_price * item.quantity
         subtotal += line_total
@@ -113,7 +126,7 @@ def list_my_orders(
     return (
         db.query(Order)
         .options(joinedload(Order.items))
-        .filter((Order.user_id == current_user.id) | (Order.customer_email == current_user.email))
+        .filter(Order.user_id == current_user.id)
         .order_by(Order.created_at.desc())
         .all()
     )
@@ -128,7 +141,7 @@ def get_order(
     order = db.query(Order).options(joinedload(Order.items)).filter(Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found.")
-    if current_user.role != UserRole.ADMIN and order.user_id != current_user.id and order.customer_email != current_user.email:
+    if current_user.role != UserRole.ADMIN and order.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="You do not have permission to view this order.")
     return order
 
