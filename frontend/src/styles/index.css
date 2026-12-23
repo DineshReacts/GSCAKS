@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream-50 text-choco-900;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-choco-900;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-choco-800 px-6 py-3 text-sm font-semibold text-cream-50 shadow-soft transition-all duration-200 hover:bg-choco-900 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-choco-800/20 bg-cream-50 px-6 py-3 text-sm font-semibold text-choco-800 transition-all duration-200 hover:bg-blush-100 hover:border-blush-400;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-white shadow-soft transition-all duration-200 hover:bg-gold-600;
+  }
+  .card-bakery {
+    @apply rounded-2xl border border-cream-200 bg-white shadow-card transition-all duration-300 hover:shadow-soft hover:-translate-y-1;
+  }
+  .input-bakery {
+    @apply w-full rounded-xl border border-cream-200 bg-cream-50 px-4 py-2.5 text-sm text-choco-900 placeholder:text-choco-500/60 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-400/25;
+  }
+}

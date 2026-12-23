@@ -1,0 +1,19 @@
+# FastAPI
+fastapi>=0.115.6
+uvicorn[standard]>=0.34.0
+python-dotenv>=1.0.1
+pydantic>=2.10.4
+pydantic-settings>=2.7.1
+email-validator>=2.2.0
+
+# Database (MySQL)
+SQLAlchemy>=2.0.36
+PyMySQL>=1.1.1
+cryptography>=44.0.0
+alembic>=1.14.0
+
+# Firebase Admin SDK (Auth verification & Storage)
+firebase-admin>=6.6.0
+
+# Utilities
+python-multipart>=0.0.20
