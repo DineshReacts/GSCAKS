@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 
 from app.core.config import settings
 from app.core.firebase import init_firebase
@@ -24,15 +25,25 @@ app.add_middleware(
 )
 
 
+def _ensure_dev_schema() -> None:
+    Base.metadata.create_all(bind=engine)
+    inspector = inspect(engine)
+    if "users" in inspector.get_table_names():
+        columns = {col["name"] for col in inspector.get_columns("users")}
+        if "password_hash" not in columns:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE users ADD COLUMN password_hash VARCHAR(255)"))
+
+
 @app.on_event("startup")
 def on_startup():
     init_firebase()
     # In production, prefer `alembic upgrade head`.
     if settings.ENVIRONMENT == "development":
         try:
-            Base.metadata.create_all(bind=engine)
+            _ensure_dev_schema()
         except Exception:
-            # Allow server to boot cleanly even before MySQL is started
+            # Allow server to boot cleanly even before DB is ready
             pass
 
 

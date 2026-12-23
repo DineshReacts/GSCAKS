@@ -33,7 +33,7 @@ export default function AdminDashboardPage() {
         <div className="rounded-3xl border border-blush-200 bg-white p-10 shadow-card">
           <h1 className="font-display text-2xl font-bold text-choco-900">Admin Access Required</h1>
           <p className="mt-2 text-sm text-choco-600">
-            This panel is protected by server-side Firebase token verification and administrator role checks.
+            This panel is protected by server-side authentication and administrator role checks.
           </p>
           <Link to="/login" className="btn-primary mt-6">Sign In as Admin</Link>
         </div>

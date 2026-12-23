@@ -1,6 +1,24 @@
 import { auth } from './firebase';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+const TOKEN_STORAGE_KEY = 'gs_auth_token_v1';
+
+export function getStoredToken() {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 async function getAuthHeaders() {
   const headers = { 'Content-Type': 'application/json' };
@@ -8,11 +26,29 @@ async function getAuthHeaders() {
     try {
       const token = await auth.currentUser.getIdToken();
       headers.Authorization = `Bearer ${token}`;
+      return headers;
     } catch {
-      // Proceed without token if unavailable
+      // fall through to stored database session token
     }
   }
+  const localToken = getStoredToken();
+  if (localToken) {
+    headers.Authorization = `Bearer ${localToken}`;
+  }
   return headers;
+}
+
+function formatErrorMessage(data, status) {
+  if (typeof data === 'object' && data !== null && data.detail) {
+    if (typeof data.detail === 'string') return data.detail;
+    if (Array.isArray(data.detail)) {
+      return data.detail
+        .map((err) => err?.msg || JSON.stringify(err))
+        .join('. ');
+    }
+  }
+  if (typeof data === 'string' && data.trim()) return data;
+  return `Request failed (${status})`;
 }
 
 export async function apiRequest(path, options = {}) {
@@ -32,8 +68,7 @@ export async function apiRequest(path, options = {}) {
   const data = contentType.includes('application/json') ? await res.json() : await res.text();
 
   if (!res.ok) {
-    const message = typeof data === 'object' && data?.detail ? data.detail : `Request failed (${res.status})`;
-    throw new Error(message);
+    throw new Error(formatErrorMessage(data, res.status));
   }
   return data;
 }
@@ -54,8 +89,12 @@ export const api = {
   getMyOrders: () => apiRequest('/orders'),
   updateOrderStatus: (id, status) =>
     apiRequest(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  registerUser: (payload) => apiRequest('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+  loginUser: (payload) => apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  forgotPassword: (payload) => apiRequest('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }),
   syncUser: (payload) => apiRequest('/auth/sync-user', { method: 'POST', body: JSON.stringify(payload) }),
   getMe: () => apiRequest('/auth/me'),
+  updateProfile: (payload) => apiRequest('/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),
   submitContact: (payload) => apiRequest('/contact', { method: 'POST', body: JSON.stringify(payload) }),
   getSettings: () => apiRequest('/settings'),
   adminDashboard: () => apiRequest('/admin/dashboard'),

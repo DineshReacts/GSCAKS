@@ -7,7 +7,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.security import get_current_user, require_admin
+from app.core.security import get_current_user, get_optional_user, require_admin
 from app.database.session import get_db
 from app.models.catalog import Product, ProductVariant
 from app.models.commerce import Coupon, Order, OrderItem, OrderStatus
@@ -26,6 +26,7 @@ def _generate_order_number() -> str:
 @router.post("", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
 def create_order(
     payload: OrderCreate,
+    current_user: Optional[User] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     subtotal = Decimal("0.00")
@@ -78,6 +79,7 @@ def create_order(
 
     order = Order(
         order_number=_generate_order_number(),
+        user_id=current_user.id if current_user else None,
         customer_name=payload.customer_name,
         customer_email=payload.customer_email,
         customer_phone=payload.customer_phone,

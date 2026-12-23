@@ -1,4 +1,5 @@
 from functools import lru_cache
+import secrets
 from typing import List
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,6 +19,9 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "mysql+pymysql://root:password@localhost:3306/gs_cakes_sweets"
 
+    SECRET_KEY: str = ""
+    ACCESS_TOKEN_EXPIRE_HOURS: int = 168
+
     FIREBASE_PROJECT_ID: str = ""
     FIREBASE_CREDENTIALS_PATH: str = ""
     FIREBASE_STORAGE_BUCKET: str = ""
@@ -35,6 +39,13 @@ class Settings(BaseSettings):
     @property
     def admin_email_set(self) -> set[str]:
         return {e.strip().lower() for e in self.ADMIN_EMAILS.split(",") if e.strip()}
+
+
+_RUNTIME_FALLBACK_SECRET = secrets.token_urlsafe(48)
+
+
+def get_secret_key() -> str:
+    return settings.SECRET_KEY or _RUNTIME_FALLBACK_SECRET
 
 
 @lru_cache

@@ -16,12 +16,16 @@ export default function AuthPage({ mode = 'login' }) {
     e.preventDefault();
     setError('');
     setInfo('');
+    if (isRegister && form.password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
     setBusy(true);
     try {
       if (isRegister) {
-        await register(form.email, form.password, form.fullName, form.phone);
+        await register(form.email.trim(), form.password, form.fullName.trim(), form.phone.trim());
       } else {
-        await login(form.email, form.password);
+        await login(form.email.trim(), form.password);
       }
       navigate('/profile');
     } catch (err) {
@@ -32,15 +36,17 @@ export default function AuthPage({ mode = 'login' }) {
   };
 
   const handleReset = async () => {
-    if (!form.email) {
+    setError('');
+    setInfo('');
+    if (!form.email.trim()) {
       setError('Enter your email address first to reset your password.');
       return;
     }
     try {
-      await resetPassword(form.email);
-      setInfo('Password reset email sent. Check your inbox.');
+      const res = await resetPassword(form.email.trim());
+      setInfo(res?.message || 'Password reset email sent. Check your inbox.');
     } catch (err) {
-      setError(err.message || 'Could not send reset email.');
+      setError(err.message || 'Could not process password reset.');
     }
   };
 
@@ -55,45 +61,77 @@ export default function AuthPage({ mode = 'login' }) {
           GS CAKES AND SWEETS • Vellore
         </p>
 
-        {!isFirebaseConfigured && (
-          <div className="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
-            Configure Firebase Web SDK keys in <code>frontend/.env</code> to enable sign-in and registration.
-          </div>
-        )}
         {error && <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</div>}
         {info && <div className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{info}</div>}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {isRegister && (
             <>
-              <input required placeholder="Full Name" className="input-bakery" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
-              <input placeholder="Phone Number" className="input-bakery" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <input
+                required
+                placeholder="Full Name"
+                className="input-bakery"
+                value={form.fullName}
+                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              />
+              <input
+                placeholder="Phone Number (Optional)"
+                className="input-bakery"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
             </>
           )}
-          <input required type="email" placeholder="Email Address" className="input-bakery" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          <input required type="password" placeholder="Password" className="input-bakery" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <input
+            required
+            type="email"
+            placeholder="Email Address (e.g. you@example.com)"
+            className="input-bakery"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+          <input
+            required
+            type="password"
+            minLength={isRegister ? 6 : 1}
+            placeholder={isRegister ? 'Password (min 6 characters)' : 'Password'}
+            className="input-bakery"
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
           <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-60">
             {busy ? 'Please wait...' : isRegister ? 'Register' : 'Sign In'}
           </button>
         </form>
 
-        <button
-          type="button"
-          onClick={async () => {
-            try {
-              await loginWithGoogle();
-              navigate('/profile');
-            } catch (err) {
-              setError(err.message);
-            }
-          }}
-          className="btn-secondary mt-3 w-full"
-        >
-          Continue with Google
-        </button>
+        {isFirebaseConfigured && (
+          <button
+            type="button"
+            onClick={async () => {
+              setError('');
+              try {
+                await loginWithGoogle();
+                navigate('/profile');
+              } catch (err) {
+                setError(err.message);
+              }
+            }}
+            className="btn-secondary mt-3 w-full"
+          >
+            Continue with Google
+          </button>
+        )}
 
         <div className="mt-5 flex items-center justify-between text-xs text-choco-600">
-          <button type="button" onClick={() => setIsRegister((v) => !v)} className="hover:text-gold-600">
+          <button
+            type="button"
+            onClick={() => {
+              setError('');
+              setInfo('');
+              setIsRegister((v) => !v);
+            }}
+            className="hover:text-gold-600"
+          >
             {isRegister ? 'Already have an account? Sign In' : 'New customer? Create Account'}
           </button>
           {!isRegister && (
