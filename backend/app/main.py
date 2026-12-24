@@ -65,6 +65,16 @@ app.add_middleware(
 )
 
 
+@app.api_route("/", methods=["GET", "HEAD"], tags=["Health"])
+def root():
+    return {
+        "status": "ok",
+        "service": settings.APP_NAME,
+        "health": "/api/health",
+        "docs": "/docs",
+    }
+
+
 @app.get("/api/health", tags=["Health"])
 def health_check():
     return {
